@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Yerel veritabanı
+history.db
+*.db-journal
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/
+
+# Bağımlılık (kullanıcı kendisi indirir, lisans nedeniyle repoda yok)
+lib/LibreHardwareMonitorLib.dll
