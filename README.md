@@ -1,8 +1,18 @@
-# Control Panel — Sistem İzleme
+# Control Panel — System Monitor
 
-Sade, modern bir Windows masaüstü uygulaması. CPU/GPU kullanımı, sıcaklık, fan, RAM, disk ve ağ trafiğini canlı gösterir; her saniyenin anlık değerini SQLite'e yazar.
+A clean, modern Windows desktop app that shows live system metrics: CPU/GPU usage and temperature, fan speeds, RAM, disk, and network throughput. Every sample is written to a small SQLite history file.
 
-## Kurulum
+Built with `customtkinter` for the UI, `psutil` + `pynvml` for sensors, and (optionally) `LibreHardwareMonitorLib` via `pythonnet` for CPU temperatures and motherboard fans.
+
+## Features
+
+- 60 FPS smoothed UI (value & color interpolation, no choppy jumps)
+- Background sensor thread (500 ms sampling) decoupled from the UI thread
+- Six metric cards with sparklines: CPU %, CPU °C, GPU %, GPU °C, RAM %, Disk %
+- Network up/down, CPU fan RPM, GPU fan %
+- SQLite history with 24-hour retention, auto-pruned
+
+## Install
 
 ```powershell
 python -m venv .venv
@@ -11,34 +21,43 @@ pip install -r requirements.txt
 python main.py
 ```
 
-## CPU sıcaklığı / anakart fanı (opsiyonel ama önerilir)
+## CPU temperature / motherboard fans (optional but recommended)
 
-Windows, CPU sıcaklığını standart API'lerle vermez. Tam veri için **LibreHardwareMonitorLib.dll** gerekir:
+Windows does not expose CPU temperatures through standard APIs. To enable those readings, drop **LibreHardwareMonitorLib.dll** into the project:
 
-1. https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases adresinden son sürümü indir.
-2. Zip içindeki `LibreHardwareMonitorLib.dll` dosyasını proje altında `lib/` klasörüne koy:
+1. Download the latest release from https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases
+2. Place `LibreHardwareMonitorLib.dll` under `lib/`:
    ```
-   control panel/
+   control-panel/
      ├── lib/
      │   └── LibreHardwareMonitorLib.dll
      └── main.py
    ```
-3. Uygulamayı **yönetici olarak** çalıştır (sensör okuma için gerekli).
+3. Run the app **as Administrator** (required to read low-level sensors).
 
-DLL yoksa uygulama yine çalışır — yalnız CPU sıcaklığı / fan kartları "veri yok" gösterir.
+Without the DLL the app still runs — the CPU temperature / fan cards just show "no data".
 
-## GPU
+## GPU support
 
-- NVIDIA: sürücü kuruluysa otomatik (kullanım, sıcaklık, fan%, VRAM).
-- AMD/Intel: LibreHardwareMonitor DLL'i ile sıcaklık okunabilir (kullanım yok).
+- **NVIDIA**: automatic if the driver is installed (usage, temperature, fan %, VRAM).
+- **AMD / Intel**: temperature via LibreHardwareMonitor DLL; utilization is not exposed.
 
-## Veritabanı
+## Database
 
-Tek tablo: `snapshots` (PK = `ts`). Son 24 saat saklanır, eskisi otomatik silinir.
-Dosya: `history.db` (proje klasöründe).
+Single table `snapshots(ts PRIMARY KEY, …)`. Inserts are thread-safe; rows older than 24 hours are removed periodically. File: `history.db` next to the app.
 
-## Dosyalar
+## Files
 
-- `main.py` — UI (customtkinter)
-- `sensors.py` — psutil + pynvml + LibreHardwareMonitor soyutlaması
-- `db.py` — SQLite (thread-safe, retention'lı)
+- `main.py` — UI (customtkinter), 60 FPS render loop with interpolation
+- `sensors.py` — sensor abstraction (psutil + pynvml + LibreHardwareMonitor)
+- `db.py` — SQLite layer with retention
+
+## Build a standalone .exe
+
+```powershell
+pip install pyinstaller
+pyinstaller --noconfirm --windowed --onefile --name ControlPanel `
+  --collect-all customtkinter --hidden-import clr main.py
+```
+
+The resulting `dist\ControlPanel.exe` is portable. Keep the `lib\` folder next to it for full sensor coverage.
