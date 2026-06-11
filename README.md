@@ -12,7 +12,13 @@ Built with `customtkinter` for the UI, `psutil` + `pynvml` for sensors, and (opt
 - Network up/down, CPU fan RPM, GPU fan %
 - SQLite history with 24-hour retention, auto-pruned
 
-## Install
+## Download
+
+Grab the latest Windows installer from the [Releases page](https://github.com/Boramantr/control-panel/releases) and run it. The installer is signed-free, ~33 MB, and bundles everything — including `LibreHardwareMonitorLib.dll` for CPU temperature support.
+
+After install, launch **Control Panel** from the Start menu (it requests admin rights automatically so sensors can be read).
+
+## Run from source
 
 ```powershell
 python -m venv .venv

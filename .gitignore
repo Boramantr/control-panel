@@ -11,6 +11,9 @@ build/
 dist/
 *.spec
 
+# Inno Setup çıktısı (Releases'a yüklenir, repoda durmaz)
+installer_output/
+
 # Yerel veritabanı
 history.db
 *.db-journal
